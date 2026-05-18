@@ -1,32 +1,40 @@
 plugins {
     id "java"
-    id "com.microsoft.azure.azurefunctions" version "1.12.0"
+    id "com.microsoft.azure.azurefunctions" version "1.16.1"
 }
 
-group 'com.aeh'
-version '1.0.0-SNAPSHOT'
+group = 'com.aeh'
+version = '1.0.0-SNAPSHOT'
 
 repositories {
     mavenCentral()
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 dependencies {
+
+    // Azure Functions Java Library
     implementation 'com.microsoft.azure.functions:azure-functions-java-library:3.0.0'
 
+    // Azure Communication Email
     implementation 'com.azure:azure-communication-email:1.1.2'
+
+    // SendGrid
     implementation 'com.sendgrid:sendgrid-java:4.10.3'
 
+    // Jackson
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
 
+    // Notification Hubs
     implementation('com.windowsazure:Notification-Hubs-java-sdk:1.1.0') {
         exclude group: 'org.slf4j', module: 'slf4j-simple'
     }
 
+    // Logging
     implementation 'org.slf4j:slf4j-simple:2.0.13'
 
     // Lombok
@@ -36,29 +44,36 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok:1.18.34'
     testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
 
-    testImplementation 'org.mockito:mockito-core:2.23.4'
+    // Testing
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
+
+    testImplementation 'org.mockito:mockito-core:5.12.0'
 }
 
 test {
     useJUnitPlatform()
 }
+
 azurefunctions {
 
-    resourceGroup = 'rg-fallback'
+    resourceGroup = 'rg-servicebus-demo'
 
-    appName = 'aeh-function-app'
+    appName = 'aeh-function-app-2'
 
     pricingTier = 'Flex Consumption'
 
-    region = 'koreacentral'
+    region = 'japaneast'
 
     runtime {
         os = 'linux'
-        javaVersion = 'Java 17'
+        javaVersion = 'Java 21'
     }
 
     auth {
         type = 'azure_cli'
     }
+
+    // optional
+    localDebug = "transport=dt_socket,server=y,suspend=n,address=5005"
 }
